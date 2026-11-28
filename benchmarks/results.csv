@@ -1,0 +1,7 @@
+degree,mode,status,detail,plain_modulus,coeff_modulus_bits,security_standard,repetitions,setup_ms,public_context_bytes,ciphertext_bytes,plain_upload_bytes,upload_encrypt_ms,week_encrypt_ms,cloud_sum_ms,decrypt_ms,encrypted_result_bytes,uplink_1_day_bytes,uplink_7_days_bytes,uplink_30_days_bytes,base64_with_context_7_days_bytes
+4096,daily,PASS,Sample and maximum weeks decoded correctly,1769473,109,SEAL default tc128 (classical),5,24.879,134198,88530,4,2.287,16.01,2.725,0.633,88522,88514,619712,2655900,1005228
+4096,packed,PASS,Sample and maximum weeks decoded correctly,1769473,109,SEAL default tc128 (classical),5,80.215,6204022,88540,28,2.164,2.164,4.898,0.58,88570,88514,88540,442712,8390088
+8192,daily,PASS,Sample and maximum weeks decoded correctly,1769473,218,SEAL default tc128 (classical),5,24.265,542035,432446,4,4.869,34.081,5.841,2.528,432495,432403,3027124,12973380,4758888
+8192,packed,PASS,Sample and maximum weeks decoded correctly,1769473,218,SEAL default tc128 (classical),5,561.633,52604016,432465,28,4.678,4.678,21.953,2.061,432461,432416,432465,2162240,70715308
+16384,daily,PASS,Sample and maximum weeks decoded correctly,1769473,438,SEAL default tc128 (classical),5,141.815,2057051,1826224,4,15.597,109.176,22.321,8.067,1826181,1826259,12783569,54786720,19787508
+16384,packed,PASS,Sample and maximum weeks decoded correctly,1769473,438,SEAL default tc128 (classical),5,2181.732,430125584,1826244,28,16.498,16.498,126.423,7.793,1826267,1826210,1826244,9131327,575935772

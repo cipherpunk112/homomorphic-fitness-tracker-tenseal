@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+COPY requirements.txt requirements-cloud.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY common ./common
+COPY client_app ./client_app
+RUN useradd --create-home --uid 10001 stride
+USER stride
+EXPOSE 8000
+CMD ["sh", "-c", "exec python -m uvicorn client_app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

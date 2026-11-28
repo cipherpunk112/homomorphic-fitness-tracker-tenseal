@@ -1,0 +1,9 @@
+{
+  "python": "3.12.14",
+  "tenseal": "0.3.16",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "repetitions": 5,
+  "threads_per_context": 1,
+  "processor": "AMD EPYC 9V74 80-Core Processor"
+}

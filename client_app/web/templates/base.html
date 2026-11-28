@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{{ title }} · Stride</title>
+  <link rel="icon" href="{{ url_for('assets', path='stride.ico').path }}">
+  <link rel="stylesheet" href="{{ url_for('assets', path='vendor/driver.css').path }}">
+  <link rel="stylesheet" href="{{ url_for('assets', path='icons.css').path }}">
+  <link rel="stylesheet" href="{{ url_for('assets', path='styles.css').path }}">
+  <script defer src="{{ url_for('assets', path='vendor/driver.js').path }}"></script>
+  <script type="module" src="{{ url_for('assets', path='app.js').path }}"></script>
+</head>
+<body data-page="{{ page }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="/" aria-label="Stride home">
+        <span class="brand-mark"><i class="icon icon-footprints" aria-hidden="true"></i></span>
+        <span>Stride<span class="brand-period">.</span></span>
+      </a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="/" {% if page == 'dashboard' %}aria-current="page"{% endif %}>
+          <i class="icon icon-layout-dashboard" aria-hidden="true"></i><span>Overview</span>
+        </a>
+        <a href="/lab" {% if page == 'lab' %}aria-current="page"{% endif %} id="lab-nav">
+          <i class="icon icon-flask-conical" aria-hidden="true"></i><span>Attack Lab</span>
+        </a>
+        <a href="/#key-management">
+          <i class="icon icon-key-round" aria-hidden="true"></i><span>Keys</span>
+        </a>
+      </nav>
+      <div class="rail-note">
+        <i class="icon icon-shield-check" aria-hidden="true"></i>
+        <div><strong>BFV encryption</strong><small>Privacy-preserving step tracking</small></div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumbs">
+          <span>Workspace</span><i class="icon icon-chevron-right" aria-hidden="true"></i>
+          <strong>{{ 'Overview' if page == 'dashboard' else 'Attack Lab' }}</strong>
+        </div>
+        <div class="toolbar">
+          <button class="button button-quiet" id="tour-button" type="button">
+            <i class="icon icon-circle-help" aria-hidden="true"></i> <span>Take the tour</span>
+          </button>
+          <button class="button button-dark" type="button" id="open-auth" data-sign-in>Sign in</button>
+          <span class="account-name" id="account-name" hidden></span>
+          <button class="button button-quiet sign-out" id="sign-out" type="button" hidden>
+            <i class="icon icon-log-out" aria-hidden="true"></i><span>Sign out</span>
+          </button>
+        </div>
+      </header>
+      <main id="main" class="content">
+        <p class="feedback global-feedback" id="global-feedback" role="status" hidden></p>
+        {% block main %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <div class="dialog-header">
+      <span class="symbol"><i class="icon icon-lock-keyhole" aria-hidden="true"></i></span>
+      <button id="auth-close" type="button" class="button icon-button" aria-label="Close sign-in dialog">
+        <i class="icon icon-x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <h2 id="auth-title">Sign in to Stride</h2>
+    <p class="muted" id="auth-description">Use your account to log steps and view weekly totals.</p>
+    <div class="auth-switch" role="group" aria-label="Account action">
+      <button type="button" data-auth-mode="login" aria-pressed="true">Sign in</button>
+      <button type="button" data-auth-mode="register" aria-pressed="false">Create account</button>
+    </div>
+    <form id="auth-form">
+      <div class="field"><label for="auth-username">Username</label>
+        <input id="auth-username" name="username" autocomplete="username" required minlength="3" maxlength="48" pattern="[A-Za-z0-9_.\-]+" spellcheck="false"></div>
+      <div class="field"><label for="auth-password">Password</label>
+        <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></div>
+      <div class="field" id="register-passphrase" hidden><label for="auth-passphrase">Encryption passphrase</label>
+        <input id="auth-passphrase" name="passphrase" type="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="passphrase-note">
+        <small id="passphrase-note">Use a different phrase of at least 12 characters. Save it to unlock your encrypted totals.</small></div>
+      <p class="feedback" id="auth-feedback" role="status" hidden></p>
+      <button type="submit" class="button button-dark full" id="auth-submit">Sign in</button>
+    </form>
+  </dialog>
+</body>
+</html>

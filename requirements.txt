@@ -1,0 +1,4 @@
+-r requirements-cloud.txt
+argon2-cffi==25.1.0
+httpx==0.28.1
+Jinja2==3.1.6

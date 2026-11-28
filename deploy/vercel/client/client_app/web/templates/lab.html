@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="page-heading lab-heading">
+  <div><a href="/" class="text-link"><i class="icon icon-arrow-left" aria-hidden="true"></i> Activity overview</a>
+    <h1>Attack Lab</h1>
+    <p>Run seven checks on sample data and see what each protection changes.</p></div>
+  <span class="pill date-pill"><i class="icon icon-flask-conical" aria-hidden="true"></i> Sample data only</span>
+</div>
+
+<div class="lab-grid" id="lab-cases">
+  {% for case_id, case in cases.items() %}
+  <article class="panel lab-card" id="lab-{{ case_id }}">
+    <div class="panel-heading">
+      <span class="symbol"><i class="icon icon-{{ case.icon }}" aria-hidden="true"></i></span>
+      <span class="pill lab-status" data-lab-status hidden></span>
+    </div>
+    <h2>{{ case.title }}</h2>
+    <p class="muted">{{ case.description }}</p>
+    <button type="button" class="button button-outline" data-lab-case="{{ case_id }}">
+      <i class="icon icon-play" aria-hidden="true"></i> Run check
+    </button>
+    <p class="feedback" data-lab-error role="status" hidden></p>
+    <div class="lab-results" data-lab-results aria-live="polite" hidden>
+      <div class="comparison"><h3>Before</h3><p data-before></p></div>
+      <div class="comparison protected"><h3>With protection</h3><p data-after></p></div>
+      <p class="lab-summary" data-summary></p>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

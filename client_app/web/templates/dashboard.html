@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% macro hint(label, description) %}
+<details class="hint">
+  <summary aria-label="{{ label }}"><i class="icon icon-circle-help" aria-hidden="true"></i></summary>
+  <p>{{ description }}</p>
+</details>
+{% endmacro %}
+{% block main %}
+<div class="page-heading">
+  <div><h1>Activity overview</h1>
+    <p>Track your steps and unlock your weekly totals privately.</p></div>
+  <span class="pill date-pill"><i class="icon icon-calendar-days" aria-hidden="true"></i><time id="today-date"></time></span>
+</div>
+
+<div class="overview-grid">
+  <section class="panel weekly" id="weekly-panel" aria-labelledby="weekly-title">
+    <div class="weekly-body">
+      <div class="panel-heading">
+        <div class="section-label"><span class="symbol"><i class="icon icon-chart-no-axes-column" aria-hidden="true"></i></span><h2 id="weekly-title">Weekly activity</h2></div>
+        <span class="pill cipher-pill"><i class="icon icon-lock-keyhole" aria-hidden="true"></i> BFV encrypted</span>
+      </div>
+      <div class="metrics" id="weekly-result">
+        <div><span>Total steps</span><strong id="weekly-total">—</strong></div>
+        <div><span>Daily average</span><strong id="weekly-average">—</strong></div>
+        <div><span>Days logged</span><strong id="weekly-count">—</strong></div>
+      </div>
+      <ol class="week-strip" id="week-strip" aria-label="Daily logging status">
+        {% for day in ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun') %}
+        <li><span>{{ day }}</span><span class="day-mark" aria-hidden="true"><i class="icon icon-check"></i></span></li>
+        {% endfor %}
+      </ol>
+    </div>
+    <form class="weekly-controls" id="weekly-form" aria-label="Select and decrypt a week">
+      <div class="fields">
+        <div class="field"><label for="week-start">Week starting</label>
+          <input type="date" id="week-start" name="week" required aria-describedby="week-help">
+          <small id="week-help">Choose any date to select its week.</small></div>
+        <div class="field"><label for="week-passphrase">Encryption passphrase</label>
+          <input type="password" id="week-passphrase" name="passphrase" autocomplete="off" minlength="12" maxlength="128" placeholder="Enter your passphrase"></div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="button button-outline" id="encrypted-week-button">
+          <i class="icon icon-lock" aria-hidden="true"></i> Get encrypted total
+        </button>
+        <button type="submit" class="button button-dark"><i class="icon icon-key-round" aria-hidden="true"></i> Decrypt total</button>
+      </div>
+      <p id="weekly-feedback" class="feedback" role="status" hidden></p>
+    </form>
+  </section>
+
+  <section class="panel step-panel" id="step-entry" aria-labelledby="step-title">
+    <div class="panel-heading">
+      <div class="section-label"><span class="symbol"><i class="icon icon-footprints" aria-hidden="true"></i></span><h2 id="step-title">Log steps</h2></div>
+      {{ hint('How is a step count protected?', 'The Client App encrypts your daily count with BFV and signs the upload with Ed25519. The Cloud Server gets the signed ciphertext.') }}
+    </div>
+    <p class="muted">Add one step count per day.</p>
+    <form id="steps-form">
+      <div class="field"><label for="step-date">Date</label><input type="date" name="day" id="step-date" required></div>
+      <div class="field"><label for="step-count">Steps</label>
+        <input type="number" name="steps" id="step-count" min="0" max="100000" step="1" inputmode="numeric" placeholder="e.g. 7,500" aria-describedby="step-limit" required>
+        <small id="step-limit">0 to 100,000 steps</small></div>
+      <div class="field"><label for="step-passphrase">Encryption passphrase</label>
+        <input type="password" name="passphrase" id="step-passphrase" autocomplete="off" placeholder="Enter your passphrase" minlength="12" maxlength="128" required></div>
+      <button type="submit" class="button button-acid full"><i class="icon icon-lock-keyhole" aria-hidden="true"></i> Encrypt and log</button>
+      <p class="feedback" id="steps-feedback" role="status" hidden></p>
+    </form>
+  </section>
+</div>
+
+<section class="flow-section" aria-labelledby="flow-title">
+  <div class="subheading"><div><h2 id="flow-title">Encryption flow</h2><p>Follow your data from daily entry to weekly result.</p></div></div>
+  <div class="flow-grid">
+    <article class="panel flow-card" id="cipher-preview">
+      <div class="panel-heading">
+        <span class="symbol"><i class="icon icon-fingerprint" aria-hidden="true"></i></span>
+        {{ hint('What is a ciphertext preview?', 'The excerpt shows the beginning and end of the actual Base64-encoded ciphertext. Bytes refer to the full binary ciphertext.') }}
+      </div>
+      <h3>Encrypt daily steps</h3>
+      <p class="muted">The Client App turns the count into ciphertext and signs the upload.</p>
+      <div class="trace-box" id="daily-trace" role="status">
+        <span class="trace-empty">Log steps to see the ciphertext.</span>
+      </div>
+    </article>
+    <article class="panel flow-card" id="encrypted-sum">
+      <div class="panel-heading">
+        <span class="symbol"><i class="icon icon-database" aria-hidden="true"></i></span>
+        {{ hint('How does encrypted addition work?', 'The Cloud Server adds ciphertexts directly. When a week spans a key rotation, it adds ciphertexts separately for each key version.') }}
+      </div>
+      <h3>Add in the cloud</h3>
+      <p class="muted">The Cloud Server adds the encrypted entries for the selected week.</p>
+      <div class="trace-box" id="weekly-trace" role="status">
+        <span class="trace-empty">Get a weekly total to see the encrypted sum.</span>
+      </div>
+    </article>
+    <article class="panel flow-card" id="decrypt-trace">
+      <div class="panel-heading">
+        <span class="symbol"><i class="icon icon-key-round" aria-hidden="true"></i></span>
+        {{ hint('How is the average calculated?', 'The Client App decrypts the sum, then divides by logged days. A recorded zero counts as a day. CKKS supports approximate real-number operations if encrypted averages are needed.') }}
+      </div>
+      <h3>Decrypt the result</h3>
+      <p class="muted">The Client App unlocks the total and divides it by the number of logged days.</p>
+      <div class="trace-box" id="result-trace" role="status">
+        <span class="trace-empty">Decrypt a week to see the calculation.</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div class="details-grid">
+  <section class="panel detail-panel" id="server-storage" aria-labelledby="storage-title">
+    <div class="panel-heading">
+      <div class="section-label"><span class="symbol"><i class="icon icon-database" aria-hidden="true"></i></span><h2 id="storage-title">What the server stores</h2></div>
+      {{ hint('Which service is trusted?', 'The browser sends the raw count and passphrase to the trusted Client App over HTTPS in production. The separate Cloud Server receives ciphertext, public key material and metadata.') }}
+    </div>
+    <dl class="storage-list">
+      <div><dt>Cloud Server</dt><dd><i class="icon icon-check" aria-hidden="true"></i> Encrypted daily counts, public context and verification key</dd>
+        <dd><i class="icon icon-check" aria-hidden="true"></i> Date, account ID, key version, nonce and signature</dd></div>
+      <div><dt>Trusted Client App</dt><dd><i class="icon icon-key-round" aria-hidden="true"></i> Secret key bundle protected by your passphrase</dd></div>
+    </dl>
+  </section>
+
+  <section class="panel detail-panel" id="key-management" aria-labelledby="keys-title">
+    <div class="panel-heading">
+      <div class="section-label"><span class="symbol"><i class="icon icon-key-round" aria-hidden="true"></i></span><h2 id="keys-title">Key management</h2></div>
+    </div>
+    <p class="muted">Rotate keys for future uploads. Archived keys can still unlock earlier weeks.</p>
+    <div id="keys-guest"><button class="button button-outline" type="button" data-sign-in>Sign in to manage keys</button></div>
+    <div id="keys-account" hidden>
+      <ul id="key-versions" class="key-versions" aria-label="Encryption key versions"></ul>
+      <form id="key-form">
+        <div class="fields">
+          <div class="field"><label for="key-action">Action</label><select name="action" id="key-action"><option value="rotate">Rotate active key</option></select></div>
+          <div class="field"><label for="key-passphrase">Encryption passphrase</label>
+            <input type="password" name="passphrase" id="key-passphrase" autocomplete="off" minlength="12" maxlength="128" placeholder="Enter your passphrase" required></div>
+        </div>
+        <button type="submit" id="key-submit" class="button button-outline"><i class="icon icon-rotate-cw" aria-hidden="true"></i> Apply key change</button>
+      </form>
+    </div>
+    <p id="key-feedback" class="feedback" role="status" hidden></p>
+  </section>
+</div>
+{% endblock %}
